@@ -70,25 +70,26 @@ export async function POST(req: Request, { params }: any) {
     finalDate: body.finalDate,
   }
 
-  try {
-    const newSale = await prisma.sale.update({
-      where: {
-        id: parseInt(id),
-      },
-      data: saleObj,
-    })
+  const saleId = parseInt(id)
 
-    body.items.map(async (item: any) => {
-      await prisma.item.create({
-        data: {
+  try {
+    // Replace the sale's items in one transaction, so saving twice never duplicates them.
+    const [newSale] = await prisma.$transaction([
+      prisma.sale.update({
+        where: { id: saleId },
+        data: saleObj,
+      }),
+      prisma.item.deleteMany({ where: { saleId } }),
+      prisma.item.createMany({
+        data: body.items.map((item: any) => ({
           unitaryPrice: item.unitaryPrice,
           productId: item.productId,
-          saleId: newSale.id,
+          saleId,
           quantity: item.quantity,
           totalPrice: item.totalPrice,
-        },
-      })
-    })
+        })),
+      }),
+    ])
 
     return NextResponse.json({
       message: "Registro inserido com sucesso",

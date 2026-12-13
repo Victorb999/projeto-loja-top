@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react"
 
 import useStore, { Store } from "@/store/store"
 import { useToast } from "@/components/ui/use-toast"
+import { calculateSaleTotalPrice, mapItemsToSaleApi } from "@/lib/sale-utils"
 
 interface SaleProps {
   id: string
@@ -49,29 +50,13 @@ export const useSale = ({ id }: SaleProps) => {
   }, [registerSale])
 
   const handleFinalizeSale = async (onlySave = false) => {
-    registerSale()
-    const numberItem = itemsProductsSelected.length
-    const totalPrice = itemsProductsSelected.reduce((acc, item) => {
-      return acc + item.price
-    }, 0)
-
-    const items = itemsProductsSelected.map((item) => {
-      return {
-        productId: item.id,
-        saleId: saleSelected?.id,
-        quantity: item.quantity,
-        unitaryPrice: item.price,
-        totalPrice: item.price * item.quantity,
-      }
-    })
-
     const saleObj = {
       id: saleSelected?.id,
       customerId: customerSelected?.id ?? null,
-      numberItems: numberItem,
+      numberItems: itemsProductsSelected.length,
       paymentMethod: paymentMethod,
-      totalPrice: totalPrice,
-      items: items,
+      totalPrice: calculateSaleTotalPrice(itemsProductsSelected),
+      items: mapItemsToSaleApi(itemsProductsSelected, saleSelected?.id),
       finalDate: onlySave ? null : new Date(),
     }
 

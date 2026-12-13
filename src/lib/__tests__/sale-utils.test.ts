@@ -10,9 +10,13 @@ describe("sale-utils", () => {
             expect(calculateSaleTotalPrice([])).toBe(0);
         });
 
-        it("should correctly sum the prices of items", () => {
-            const items = [{ price: 10 }, { price: 25.5 }, { price: 5 }];
-            expect(calculateSaleTotalPrice(items)).toBe(40.5);
+        it("should multiply each price by its quantity", () => {
+            const items = [
+                { price: 10, quantity: 3 },
+                { price: 25.5, quantity: 1 },
+                { price: 5, quantity: 2 },
+            ];
+            expect(calculateSaleTotalPrice(items)).toBe(65.5);
         });
     });
 

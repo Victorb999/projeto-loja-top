@@ -7,8 +7,10 @@ export interface SaleItemInput {
 /**
  * Calculates the total price of a list of items.
  */
-export const calculateSaleTotalPrice = (items: { price: number }[]) => {
-    return items.reduce((acc, item) => acc + item.price, 0);
+export const calculateSaleTotalPrice = (
+    items: { price: number; quantity: number }[]
+) => {
+    return items.reduce((acc, item) => acc + item.price * item.quantity, 0);
 };
 
 /**

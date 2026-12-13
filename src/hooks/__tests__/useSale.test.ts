@@ -50,6 +50,32 @@ describe('useSale', () => {
         }))
     })
 
+    it('ao salvar, envia total com quantidade e não cria outra venda', async () => {
+        ; (global.fetch as jest.Mock).mockResolvedValue({
+            json: jest.fn().mockResolvedValue({ newSale: { id: 10 } }),
+        })
+        const { result } = renderHook(() => useSale({ id: 'new' }))
+        act(() => {
+            useStore.setState({
+                itemsProductsSelected: [
+                    { id: 1, name: 'A', price: 10, quantity: 3 },
+                    { id: 2, name: 'B', price: 5, quantity: 1 },
+                ],
+                saleSelected: { id: 10 } as any,
+            })
+        })
+            ; (global.fetch as jest.Mock).mockClear()
+
+        await act(async () => {
+            await result.current.handleFinalizeSale(true)
+        })
+
+        expect(global.fetch).toHaveBeenCalledTimes(1)
+        const [url, options] = (global.fetch as jest.Mock).mock.calls[0]
+        expect(url).toBe('/api/sale/10')
+        expect(JSON.parse(options.body).totalPrice).toBe(35)
+    })
+
     it('deve desabilitar o botão de finalizar se não houver itens ou forma de pagamento', () => {
         const { result } = renderHook(() => useSale({ id: 'new' }))
 
