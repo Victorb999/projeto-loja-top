@@ -35,12 +35,13 @@ export const useProduct = (products: Product[]) => {
 
   const deleteProductRequest = async (id: number) => {
     try {
-      await fetch(`/api/product/${id}`, {
+      const response = await fetch(`/api/product/${id}`, {
         method: "DELETE",
         headers: {
           "Content-Type": "application/json",
         },
       })
+      if (!response.ok) throw new Error("Delete failed")
       handleDelete(id)
       toast({
         title: "Produto Deletado",

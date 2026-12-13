@@ -1,10 +1,6 @@
 import { NextResponse } from "next/server"
 import prisma from "@/lib/prisma"
 
-interface params {
-  id: string
-}
-
 export async function DELETE(req: Request, { params }: any) {
   const id = params.id
   try {
@@ -16,9 +12,7 @@ export async function DELETE(req: Request, { params }: any) {
     return NextResponse.json(sale)
   } catch (error) {
     console.error("Erro ao deletar venda:", error)
-    return NextResponse.json({ error: "Erro ao deletar venda" })
-  } finally {
-    await prisma.$disconnect()
+    return NextResponse.json({ error: "Erro ao deletar venda" }, { status: 500 })
   }
 }
 
@@ -33,9 +27,7 @@ export async function GET(req: Request, { params }: any) {
     return NextResponse.json(sale)
   } catch (error) {
     console.error("Erro ao buscar venda:", error)
-    return NextResponse.json({ error: "Erro ao buscar venda" })
-  } finally {
-    await prisma.$disconnect()
+    return NextResponse.json({ error: "Erro ao buscar venda" }, { status: 500 })
   }
 }
 
@@ -52,9 +44,7 @@ export async function PUT(req: Request, { params }: any) {
     return NextResponse.json(sale)
   } catch (error) {
     console.error("Erro ao atualizar venda:", error)
-    return NextResponse.json({ error: "Erro ao atualizar venda" })
-  } finally {
-    await prisma.$disconnect()
+    return NextResponse.json({ error: "Erro ao atualizar venda" }, { status: 500 })
   }
 }
 
@@ -97,8 +87,6 @@ export async function POST(req: Request, { params }: any) {
     })
   } catch (error) {
     console.error("Erro ao inserir registro:", error)
-    return NextResponse.json({ error: "Erro ao inserir registro" })
-  } finally {
-    await prisma.$disconnect()
+    return NextResponse.json({ error: "Erro ao inserir registro" }, { status: 500 })
   }
 }

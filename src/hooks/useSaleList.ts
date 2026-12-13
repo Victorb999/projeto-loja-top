@@ -27,12 +27,13 @@ export const useSaleList = (sales: SaleListInterface[]) => {
 
   const deleteSaleRequest = async (id: number) => {
     try {
-      await fetch(`/api/sale/${id}`, {
+      const response = await fetch(`/api/sale/${id}`, {
         method: "DELETE",
         headers: {
           "Content-Type": "application/json",
         },
       })
+      if (!response.ok) throw new Error("Delete failed")
       handleDelete(id)
       toast({
         title: "Venda Deletada",

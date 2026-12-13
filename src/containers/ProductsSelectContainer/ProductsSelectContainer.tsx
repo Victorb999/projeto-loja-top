@@ -54,7 +54,7 @@ const ProductSelectContainer = () => {
               placeholder="Quantidade"
               type="number"
               min={1}
-              onChange={(e) => setQuant(parseInt(e.target.value))}
+              onChange={(e) => setQuant(Math.max(1, parseInt(e.target.value) || 1))}
             />
 
             <span>

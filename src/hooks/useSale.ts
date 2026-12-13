@@ -2,7 +2,11 @@ import { useCallback, useEffect, useState } from "react"
 
 import useStore, { Store } from "@/store/store"
 import { useToast } from "@/components/ui/use-toast"
-import { calculateSaleTotalPrice, mapItemsToSaleApi } from "@/lib/sale-utils"
+import {
+  calculateSaleTotalPrice,
+  isFinalizeButtonDisabled,
+  mapItemsToSaleApi,
+} from "@/lib/sale-utils"
 
 interface SaleProps {
   id: string
@@ -97,10 +101,11 @@ export const useSale = ({ id }: SaleProps) => {
     { name: "Pix", id: `pix` },
   ]
 
-  const disableButtonFinish =
-    saleSelected === null ||
-    itemsProductsSelected.length === 0 ||
-    paymentMethod === ""
+  const disableButtonFinish = isFinalizeButtonDisabled(
+    saleSelected,
+    itemsProductsSelected.length,
+    paymentMethod
+  )
 
   return {
     customerSelected,

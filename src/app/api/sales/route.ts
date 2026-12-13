@@ -1,7 +1,5 @@
-// pages/api/getCustomers.js
 import { NextRequest, NextResponse } from "next/server"
 import prisma from "@/lib/prisma"
-import { NextApiRequest } from "next"
 
 export async function GET(req: NextRequest) {
   const dateInitial = req.nextUrl.searchParams.get("dateInitial")
@@ -13,8 +11,9 @@ export async function GET(req: NextRequest) {
         dateFinal && {
           where: {
             finalDate: {
-              gte: dateInitial ? new Date(dateInitial) : undefined,
-              lte: dateFinal ? new Date(dateFinal) : undefined,
+              // shortcut: fixed Brasília offset (-03:00), change if the store moves time zone.
+              gte: new Date(`${dateInitial}T00:00:00-03:00`),
+              lte: new Date(`${dateFinal}T23:59:59.999-03:00`),
             },
           },
         }),
@@ -58,8 +57,6 @@ export async function POST(req: Request) {
     })
   } catch (error) {
     console.error("Erro ao inserir registro:", error)
-    return NextResponse.json({ error: "Erro ao inserir registro" })
-  } finally {
-    await prisma.$disconnect()
+    return NextResponse.json({ error: "Erro ao inserir registro" }, { status: 500 })
   }
 }

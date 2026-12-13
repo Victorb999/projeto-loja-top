@@ -52,4 +52,15 @@ describe('useSaleList', () => {
             method: 'DELETE'
         }))
     })
+
+    it('mantém a venda na lista se a API recusar a deleção', async () => {
+        ; (global.fetch as jest.Mock).mockResolvedValue({ ok: false })
+        const { result } = renderHook(() => useSaleList(mockSales as any))
+
+        await act(async () => {
+            await result.current.deleteSaleRequest(1)
+        })
+
+        expect(result.current.filteredSales).toHaveLength(mockSales.length)
+    })
 })

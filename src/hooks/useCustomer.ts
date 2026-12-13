@@ -29,12 +29,13 @@ export const useCustomer = (customers: Customer[]) => {
 
   const deleteCustomerRequest = async (id: number) => {
     try {
-      await fetch(`/api/customer/${id}`, {
+      const response = await fetch(`/api/customer/${id}`, {
         method: "DELETE",
         headers: {
           "Content-Type": "application/json",
         },
       })
+      if (!response.ok) throw new Error("Delete failed")
       handleDelete(id)
       toast({
         title: "Cliente Deletado",

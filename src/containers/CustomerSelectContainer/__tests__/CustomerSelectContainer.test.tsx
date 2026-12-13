@@ -40,7 +40,6 @@ describe('CustomerSelectContainer (Integração)', () => {
         jest.clearAllMocks()
         useStore.setState({
             customerSelected: null,
-            productsSelected: [],
             itemsProductsSelected: [],
             saleSelected: null,
         })

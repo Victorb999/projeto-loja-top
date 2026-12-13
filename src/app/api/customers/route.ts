@@ -1,4 +1,3 @@
-// pages/api/getCustomers.js
 import { NextResponse, NextRequest } from "next/server"
 import prisma from "@/lib/prisma"
 
@@ -42,8 +41,6 @@ export async function POST(req: Request) {
     })
   } catch (error) {
     console.error("Erro ao inserir registro:", error)
-    return NextResponse.json({ error: "Erro ao inserir registro" })
-  } finally {
-    await prisma.$disconnect()
+    return NextResponse.json({ error: "Erro ao inserir registro" }, { status: 500 })
   }
 }

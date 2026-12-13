@@ -1,10 +1,6 @@
 import { NextResponse } from "next/server"
 import prisma from "@/lib/prisma"
 
-interface params {
-  id: string
-}
-
 export async function DELETE(req: Request, { params }: any) {
   const id = params.id
   try {
@@ -16,9 +12,7 @@ export async function DELETE(req: Request, { params }: any) {
     return NextResponse.json(product)
   } catch (error) {
     console.error("Erro ao deletar cliente:", error)
-    return NextResponse.json({ error: "Erro ao deletar cliente" })
-  } finally {
-    await prisma.$disconnect()
+    return NextResponse.json({ error: "Erro ao deletar cliente" }, { status: 500 })
   }
 }
 
@@ -33,9 +27,7 @@ export async function GET(req: Request, { params }: any) {
     return NextResponse.json(product)
   } catch (error) {
     console.error("Erro ao buscar cliente:", error)
-    return NextResponse.json({ error: "Erro ao buscar cliente" })
-  } finally {
-    await prisma.$disconnect()
+    return NextResponse.json({ error: "Erro ao buscar cliente" }, { status: 500 })
   }
 }
 
@@ -52,8 +44,6 @@ export async function PUT(req: Request, { params }: any) {
     return NextResponse.json(product)
   } catch (error) {
     console.error("Erro ao atualizar cliente:", error)
-    return NextResponse.json({ error: "Erro ao atualizar cliente" })
-  } finally {
-    await prisma.$disconnect()
+    return NextResponse.json({ error: "Erro ao atualizar cliente" }, { status: 500 })
   }
 }

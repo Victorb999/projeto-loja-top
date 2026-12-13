@@ -90,7 +90,6 @@ export const useProductSelect = () => {
 
   useEffect(() => {
     saleSelected && returnItemsProductsSaved()
-    saleSelected && returnItemsProductsSaved()
   }, [saleSelected, returnItemsProductsSaved])
 
   return {

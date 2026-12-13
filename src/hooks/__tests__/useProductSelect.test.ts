@@ -14,7 +14,6 @@ describe('useProductSelect', () => {
     beforeEach(() => {
         jest.clearAllMocks()
         useStore.setState({
-            productsSelected: [],
             itemsProductsSelected: [],
             saleSelected: null
         })
