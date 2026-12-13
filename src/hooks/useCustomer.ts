@@ -2,6 +2,7 @@ import { useState } from "react"
 
 import { Customer } from "@prisma/client"
 import { useToast } from "@/components/ui/use-toast"
+import { deleteByIds } from "@/lib/delete-by-ids"
 
 export const useCustomer = (customers: Customer[]) => {
   const { toast } = useToast()
@@ -20,41 +21,39 @@ export const useCustomer = (customers: Customer[]) => {
     }
   }
 
-  const handleDelete = (id: number) => {
-    const customersWithoutDeleted = filteredCustomers.filter(
-      (customer) => customer.id !== id
+  const handleDelete = (ids: number[]) =>
+    setFilteredCustomers((prev) =>
+      prev.filter((customer) => !ids.includes(customer.id))
     )
-    setFilteredCustomers(customersWithoutDeleted)
-  }
 
-  const deleteCustomerRequest = async (id: number) => {
-    try {
-      const response = await fetch(`/api/customer/${id}`, {
-        method: "DELETE",
-        headers: {
-          "Content-Type": "application/json",
-        },
-      })
-      if (!response.ok) throw new Error("Delete failed")
-      handleDelete(id)
+  const deleteCustomersRequest = async (ids: number[]) => {
+    const deleted = await deleteByIds("/api/customer", ids)
+    handleDelete(deleted)
+    if (deleted.length === ids.length) {
       toast({
         title: "Cliente Deletado",
-        description: "Deletamos esse cliente.",
+        description:
+          ids.length === 1
+            ? "Deletamos esse cliente."
+            : `Deletamos ${ids.length} clientes.`,
       })
-    } catch (error) {
+    } else {
       toast({
         title: "Ops, algo deu errado",
-        description: "Por favor, tente novamente.",
+        description: `${ids.length - deleted.length} de ${ids.length} não puderam ser deletados. Por favor, tente novamente.`,
         variant: "destructive",
       })
     }
   }
+
+  const deleteCustomerRequest = (id: number) => deleteCustomersRequest([id])
 
   return {
     filteredCustomers,
     setFilteredCustomers,
     filterCustomersByName,
     deleteCustomerRequest,
+    deleteCustomersRequest,
     handleDelete,
   }
 }

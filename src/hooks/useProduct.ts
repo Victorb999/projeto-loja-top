@@ -1,4 +1,5 @@
 import { useToast } from "@/components/ui/use-toast"
+import { deleteByIds } from "@/lib/delete-by-ids"
 import { useState } from "react"
 
 interface Product {
@@ -26,41 +27,39 @@ export const useProduct = (products: Product[]) => {
     }
   }
 
-  const handleDelete = (id: number) => {
-    const productsWithoutDeleted = filteredProducts.filter(
-      (product) => product.id !== id
+  const handleDelete = (ids: number[]) =>
+    setFilteredProducts((prev) =>
+      prev.filter((product) => !ids.includes(product.id))
     )
-    setFilteredProducts(productsWithoutDeleted)
-  }
 
-  const deleteProductRequest = async (id: number) => {
-    try {
-      const response = await fetch(`/api/product/${id}`, {
-        method: "DELETE",
-        headers: {
-          "Content-Type": "application/json",
-        },
-      })
-      if (!response.ok) throw new Error("Delete failed")
-      handleDelete(id)
+  const deleteProductsRequest = async (ids: number[]) => {
+    const deleted = await deleteByIds("/api/product", ids)
+    handleDelete(deleted)
+    if (deleted.length === ids.length) {
       toast({
         title: "Produto Deletado",
-        description: "Deletamos esse produto com sucesso.",
+        description:
+          ids.length === 1
+            ? "Deletamos esse produto com sucesso."
+            : `Deletamos ${ids.length} produtos.`,
       })
-    } catch (error) {
+    } else {
       toast({
         title: "Ops, algo deu errado",
-        description: "Por favor, tente novamente.",
+        description: `${ids.length - deleted.length} de ${ids.length} não puderam ser deletados. Por favor, tente novamente.`,
         variant: "destructive",
       })
     }
   }
+
+  const deleteProductRequest = (id: number) => deleteProductsRequest([id])
 
   return {
     filteredProducts,
     setFilteredProducts,
     filterProductsByName,
     deleteProductRequest,
+    deleteProductsRequest,
     handleDelete,
   }
 }

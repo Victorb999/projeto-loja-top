@@ -1,5 +1,10 @@
 "use client"
 import { DeleteButton } from "@/components/DeleteButton/DeleteButton"
+import {
+  Selection,
+  SelectAllHead,
+  SelectRowCell,
+} from "@/components/SelectionCheckbox/SelectionCheckbox"
 import { EditButton } from "@/components/EditButton/EditButton"
 import {
   Table,
@@ -23,14 +28,20 @@ interface Product {
 interface Props {
   products: Product[]
   deleteProductRequest: (id: number) => Promise<void>
+  selection: Selection
 }
 
-export const TableProducts = ({ products, deleteProductRequest }: Props) => {
+export const TableProducts = ({
+  products,
+  deleteProductRequest,
+  selection,
+}: Props) => {
   return (
     <>
       <Table className="min-w-full rounded overflow-hidden">
         <TableHeader>
           <TableRow className="bg-purple-500">
+            <SelectAllHead selection={selection} />
             <TableHead className="text-white">Código</TableHead>
             <TableHead className="text-white">Nome</TableHead>
             <TableHead className="text-white">Preço</TableHead>
@@ -42,7 +53,18 @@ export const TableProducts = ({ products, deleteProductRequest }: Props) => {
         </TableHeader>
         <TableBody>
           {products.map((product: Product) => (
-            <TableRow key={product.id} className="border-y cursor-pointer">
+            <TableRow
+              key={product.id}
+              className="border-y"
+              data-state={
+                selection.selected.includes(product.id) ? "selected" : undefined
+              }
+            >
+              <SelectRowCell
+                selection={selection}
+                id={product.id}
+                label={product.name}
+              />
               <TableCell>{product.id}</TableCell>
               <TableCell>{product.name}</TableCell>
               <TableCell>
@@ -57,8 +79,7 @@ export const TableProducts = ({ products, deleteProductRequest }: Props) => {
               </TableCell>
               <TableCell>
                 <DeleteButton
-                  id={product.id}
-                  deleteRequest={deleteProductRequest}
+                  onConfirm={() => deleteProductRequest(product.id)}
                 />
               </TableCell>
             </TableRow>

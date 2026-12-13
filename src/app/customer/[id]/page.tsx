@@ -38,6 +38,12 @@ const costumerSchema = z.object({
 
 type Customer = z.infer<typeof costumerSchema>
 
+// <input type="date"> only accepts "yyyy-mm-dd"; birth dates are kept as UTC dates.
+const toDateInput = (value: unknown) => {
+  const date = new Date(value as string)
+  return value && !isNaN(date.getTime()) ? date.toISOString().slice(0, 10) : ""
+}
+
 export default function CustomersPage({ params }: PageProps) {
   const form = useForm<Customer>({
     resolver: zodResolver(costumerSchema),
@@ -131,15 +137,16 @@ export default function CustomersPage({ params }: PageProps) {
     }
   }
 
-  const fields: { name: keyof Customer; label: string }[] = [
-    { name: "name", label: "Nome" },
-    { name: "rgie", label: "RG" },
-    { name: "cpfcnpj", label: "CPF" },
-    { name: "birthDate", label: "Data de Nascimento" },
+  // span = columns on wide screens (grid of 4).
+  const fields: { name: keyof Customer; label: string; span?: string }[] = [
+    { name: "name", label: "Nome", span: "lg:col-span-2" },
+    { name: "cpfcnpj", label: "CPF/CNPJ" },
+    { name: "rgie", label: "RG/IE" },
+    { name: "birthDate", label: "Data de nascimento" },
     { name: "phone", label: "Telefone" },
-    { name: "email", label: "Email" },
+    { name: "email", label: "E-mail", span: "lg:col-span-2" },
     { name: "cep", label: "CEP" },
-    { name: "address", label: "Endereço" },
+    { name: "address", label: "Endereço", span: "lg:col-span-2" },
     { name: "number", label: "Número" },
     { name: "complement", label: "Complemento" },
     { name: "neighborhood", label: "Bairro" },
@@ -152,8 +159,8 @@ export default function CustomersPage({ params }: PageProps) {
   }
 
   return (
-    <div className="container mx-auto p-8">
-      <h1 className="text-4xl font-bold mb-8">
+    <div className="container mx-auto px-8 py-4">
+      <h1 className="text-3xl font-bold mb-4">
         {params.id === "new" ? "Novo cliente" : "Editar cliente"}
       </h1>
       <Form {...form}>
@@ -163,16 +170,16 @@ export default function CustomersPage({ params }: PageProps) {
               ? form.handleSubmit(handleSubmitForm)
               : form.handleSubmit(handleEditClient)
           }
-          className="max-w-md mx-auto flex flex-col gap-4"
+          className="max-w-5xl mx-auto flex flex-col gap-6"
         >
-          <div className="flex flex-col gap-2">
-            {fields.map(({ name, label }) => (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-3">
+            {fields.map(({ name, label, span }) => (
               <FormField
                 control={form.control}
                 key={name}
                 name={name}
                 render={({ field }) => (
-                  <FormItem className="mt-2">
+                  <FormItem className={span}>
                     <FormLabel>{label}</FormLabel>
                     <FormControl>
                       <Input
@@ -180,9 +187,9 @@ export default function CustomersPage({ params }: PageProps) {
                         {...field}
                         type={name === "birthDate" ? "date" : "text"}
                         value={
-                          typeof field.value === "object"
-                            ? field.value.toISOString()
-                            : field.value
+                          name === "birthDate"
+                            ? toDateInput(field.value)
+                            : ((field.value as string) ?? "")
                         }
                       />
                     </FormControl>

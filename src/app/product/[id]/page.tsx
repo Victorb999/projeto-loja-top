@@ -118,12 +118,12 @@ export default function ProductsPage({ params }: PageProps) {
     }
   }
 
-  const fields: { name: keyof Product; label: string }[] = [
-    { name: "name", label: "Nome" },
+  const fields: { name: keyof Product; label: string; span?: string }[] = [
+    { name: "name", label: "Nome", span: "sm:col-span-2" },
     { name: "price", label: "Preço" },
     { name: "priceSpend", label: "Preço de custo" },
-    { name: "codeBar", label: "Código de barras" },
-    { name: "description", label: "Descrição" },
+    { name: "codeBar", label: "Código de barras", span: "sm:col-span-2" },
+    { name: "description", label: "Descrição", span: "sm:col-span-2" },
   ]
 
   if (loading) {
@@ -131,8 +131,8 @@ export default function ProductsPage({ params }: PageProps) {
   }
 
   return (
-    <div className="container mx-auto p-8">
-      <h1 className="text-4xl font-bold mb-8">
+    <div className="container mx-auto px-8 py-4">
+      <h1 className="text-3xl font-bold mb-4">
         {params.id === "new" ? "Novo produto" : "Editar produto"}
       </h1>
       <Form {...form}>
@@ -142,16 +142,16 @@ export default function ProductsPage({ params }: PageProps) {
               ? form.handleSubmit(handleSubmitForm)
               : form.handleSubmit(handleEditProduct)
           }
-          className="max-w-md mx-auto flex flex-col gap-4"
+          className="max-w-2xl mx-auto flex flex-col gap-6"
         >
-          <div className="flex flex-col gap-2">
-            {fields.map(({ name, label }) => (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-3">
+            {fields.map(({ name, label, span }) => (
               <FormField
                 control={form.control}
                 key={name}
                 name={name}
                 render={({ field }) => (
-                  <FormItem className="mt-2">
+                  <FormItem className={span}>
                     <FormLabel>{label}</FormLabel>
                     <FormControl>
                       <Input placeholder={label} {...field} />

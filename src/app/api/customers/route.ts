@@ -26,8 +26,8 @@ export async function POST(req: Request) {
   const body = await req.json()
 
   body.createdAt = new Date()
+  // The form sends a UTC date; setHours() here would shift it by the server time zone.
   body.birthDate = new Date(body.birthDate)
-  body.birthDate.setHours(0, 0, 0, 0)
   body.active = true
   body.blocked = false
   try {

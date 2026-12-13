@@ -56,7 +56,7 @@ describe('useCustomer', () => {
         const { result } = renderHook(() => useCustomer(mockCustomers))
 
         act(() => {
-            result.current.handleDelete(1)
+            result.current.handleDelete([1])
         })
 
         expect(result.current.filteredCustomers).toHaveLength(2)

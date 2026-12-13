@@ -11,33 +11,47 @@ import {
 } from "@/components/ui/dialog"
 
 interface DeleteButtonProps {
-  id: number
-  deleteRequest: (id: number) => Promise<void> | void
+  onConfirm: () => Promise<void> | void
   disabled?: boolean
+  label?: string
+  title?: string
 }
 export const DeleteButton = ({
-  id,
-  deleteRequest,
+  onConfirm,
   disabled = false,
+  label,
+  title = "Deseja realmente deletar esse registro?",
 }: DeleteButtonProps) => {
   return (
     <Dialog>
       <DialogTrigger className="py-2" asChild>
-        <Button variant="destructive" disabled={disabled}>
+        <Button
+          variant="destructive"
+          disabled={disabled}
+          aria-label={label ?? "Deletar"}
+          className="gap-2"
+        >
           <TrashIcon />
+          {label}
         </Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Deseja realmente deletar esse registro?</DialogTitle>
-          <DialogDescription className="mt-4 flex justify-end">
-            <DialogClose asChild>
-              <Button variant="destructive" onClick={() => deleteRequest(id)}>
-                Deletar
-              </Button>
-            </DialogClose>
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>
+            Essa ação não pode ser desfeita.
           </DialogDescription>
         </DialogHeader>
+        <div className="flex justify-end gap-2">
+          <DialogClose asChild>
+            <Button variant="secondary">Cancelar</Button>
+          </DialogClose>
+          <DialogClose asChild>
+            <Button variant="destructive" onClick={() => onConfirm()}>
+              Deletar
+            </Button>
+          </DialogClose>
+        </div>
       </DialogContent>
     </Dialog>
   )

@@ -32,7 +32,7 @@ describe('ProductList (Integração)', () => {
     it('deve filtrar a lista ao pesquisar (lógica real do hook)', () => {
         render(<ProductList products={mockProducts} />)
 
-        const input = screen.getByPlaceholderText(/filter by name/i)
+        const input = screen.getByPlaceholderText(/filtrar por nome/i)
         fireEvent.change(input, { target: { value: 'Teclado' } })
 
         expect(screen.getByText('Teclado Mecânico')).toBeInTheDocument()

@@ -1,4 +1,5 @@
 import { useToast } from "@/components/ui/use-toast"
+import { deleteByIds } from "@/lib/delete-by-ids"
 import { SaleListInterface } from "@/types/types"
 import { useState } from "react"
 
@@ -20,37 +21,35 @@ export const useSaleList = (sales: SaleListInterface[]) => {
     setFilteredSales(salesFiltered)
   }
 
-  const handleDelete = (id: number) => {
-    const salesWithoutDeleted = filteredSales.filter((sale) => sale.id !== id)
-    setFilteredSales(salesWithoutDeleted)
-  }
+  const handleDelete = (ids: number[]) =>
+    setFilteredSales((prev) => prev.filter((sale) => !ids.includes(sale.id)))
 
-  const deleteSaleRequest = async (id: number) => {
-    try {
-      const response = await fetch(`/api/sale/${id}`, {
-        method: "DELETE",
-        headers: {
-          "Content-Type": "application/json",
-        },
-      })
-      if (!response.ok) throw new Error("Delete failed")
-      handleDelete(id)
+  const deleteSalesRequest = async (ids: number[]) => {
+    const deleted = await deleteByIds("/api/sale", ids)
+    handleDelete(deleted)
+    if (deleted.length === ids.length) {
       toast({
         title: "Venda Deletada",
-        description: "Deletamos essa venda",
+        description:
+          ids.length === 1
+            ? "Deletamos essa venda"
+            : `Deletamos ${ids.length} vendas.`,
       })
-    } catch (error) {
+    } else {
       toast({
         title: "Ops, algo deu errado",
-        description: "Por favor, tente novamente.",
+        description: `${ids.length - deleted.length} de ${ids.length} não puderam ser deletados. Por favor, tente novamente.`,
         variant: "destructive",
       })
     }
   }
 
+  const deleteSaleRequest = (id: number) => deleteSalesRequest([id])
+
   return {
     filteredSales,
     filterSalesByStatus,
     deleteSaleRequest,
+    deleteSalesRequest,
   }
 }

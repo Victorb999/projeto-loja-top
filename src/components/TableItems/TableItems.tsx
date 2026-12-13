@@ -45,10 +45,7 @@ export const TableItems = ({ items, removeItem }: Props) => {
                 parseFloat(item?.price.toString()) * item.quantity
               ).toFixed(2)}`}</TableCell>
               <TableCell>
-                <DeleteButton
-                  id={item.id}
-                  deleteRequest={() => removeItem(item.id)}
-                />
+                <DeleteButton onConfirm={() => removeItem(item.id)} />
               </TableCell>
             </TableRow>
           ))}

@@ -2,6 +2,11 @@
 import { Customer } from "@prisma/client"
 
 import { DeleteButton } from "@/components/DeleteButton/DeleteButton"
+import {
+  Selection,
+  SelectAllHead,
+  SelectRowCell,
+} from "@/components/SelectionCheckbox/SelectionCheckbox"
 import { EditButton } from "@/components/EditButton/EditButton"
 import {
   Table,
@@ -16,14 +21,20 @@ import { ProfileCustomer } from "@/components/ProfileCustomer/ProfileCustomer"
 interface Props {
   customers: Customer[]
   deleteCustomerRequest: (id: number) => Promise<void>
+  selection: Selection
 }
 
-export const TableCustomers = ({ customers, deleteCustomerRequest }: Props) => {
+export const TableCustomers = ({
+  customers,
+  deleteCustomerRequest,
+  selection,
+}: Props) => {
   return (
     <>
       <Table className="min-w-full rounded overflow-hidden">
         <TableHeader>
           <TableRow className="bg-purple-500">
+            <SelectAllHead selection={selection} />
             <TableHead className="text-white">Detalhes</TableHead>
             <TableHead className="text-white">Código</TableHead>
             <TableHead className="text-white">Nome</TableHead>
@@ -31,12 +42,25 @@ export const TableCustomers = ({ customers, deleteCustomerRequest }: Props) => {
             <TableHead className="text-white">Telefone</TableHead>
             <TableHead className="text-white">Email</TableHead>
             <TableHead className="text-white">Editar</TableHead>
-            <TableHead className="text-white">Delete</TableHead>
+            <TableHead className="text-white">Deletar</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {customers.map((customer: Customer) => (
-            <TableRow key={customer.id} className="border-y cursor-pointer">
+            <TableRow
+              key={customer.id}
+              className="border-y"
+              data-state={
+                selection.selected.includes(customer.id)
+                  ? "selected"
+                  : undefined
+              }
+            >
+              <SelectRowCell
+                selection={selection}
+                id={customer.id}
+                label={customer.name}
+              />
               <TableCell className="flex justify-center">
                 <ProfileCustomer customer={customer} />
               </TableCell>
@@ -50,8 +74,7 @@ export const TableCustomers = ({ customers, deleteCustomerRequest }: Props) => {
               </TableCell>
               <TableCell>
                 <DeleteButton
-                  id={customer.id}
-                  deleteRequest={deleteCustomerRequest}
+                  onConfirm={() => deleteCustomerRequest(customer.id)}
                 />
               </TableCell>
             </TableRow>

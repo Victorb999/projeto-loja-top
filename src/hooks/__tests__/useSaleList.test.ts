@@ -53,6 +53,23 @@ describe('useSaleList', () => {
         }))
     })
 
+    it('em lote, remove só as vendas que a API deletou e avisa das outras', async () => {
+        ; (global.fetch as jest.Mock).mockImplementation((url: string) =>
+            Promise.resolve({ ok: url === '/api/sale/2' })
+        )
+        const { result } = renderHook(() => useSaleList(mockSales as any))
+
+        await act(async () => {
+            await result.current.deleteSalesRequest([1, 2])
+        })
+
+        expect(result.current.filteredSales.map((sale) => sale.id)).toEqual([1])
+        expect(mockToast).toHaveBeenCalledWith(expect.objectContaining({
+            description: expect.stringContaining('1 de 2'),
+            variant: 'destructive',
+        }))
+    })
+
     it('mantém a venda na lista se a API recusar a deleção', async () => {
         ; (global.fetch as jest.Mock).mockResolvedValue({ ok: false })
         const { result } = renderHook(() => useSaleList(mockSales as any))
