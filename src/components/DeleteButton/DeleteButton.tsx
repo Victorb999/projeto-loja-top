@@ -24,12 +24,17 @@ export const DeleteButton = ({
 }: DeleteButtonProps) => {
   return (
     <Dialog>
-      <DialogTrigger className="py-2" asChild>
+      <DialogTrigger asChild>
+        {/* With a label it is a bulk action; without, a quiet icon in a row. */}
         <Button
-          variant="destructive"
+          variant={label ? "destructive" : "ghost"}
+          size={label ? "default" : "icon"}
           disabled={disabled}
           aria-label={label ?? "Deletar"}
-          className="gap-2"
+          title={label ? undefined : "Deletar"}
+          className={
+            label ? undefined : "hover:bg-destructive/20 hover:text-rose-300"
+          }
         >
           <TrashIcon />
           {label}

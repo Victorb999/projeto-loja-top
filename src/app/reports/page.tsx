@@ -1,18 +1,15 @@
-import { Button } from "@/components/ui/button"
+import { PageHeader } from "@/components/PageHeader/PageHeader"
 import { ReportSales } from "@/containers/ReportSales/ReportSales"
 
-const Reports = async () => {
-  return (
-    <main className="flex flex-col gap-4 p-8">
-      <h1 className="text-4xl font-bold mb-8">Vendas</h1>
-      <div className="flex gap-4">
-        <Button variant="secondary">
-          <a href="/">Voltar</a>
-        </Button>
-      </div>
-      <ReportSales />
-    </main>
-  )
-}
+const Reports = () => (
+  <main className="flex flex-col gap-6 p-6 lg:p-10">
+    <PageHeader
+      eyebrow="Vendas finalizadas"
+      title="Relatórios"
+      description="Quanto entrou no caixa, por forma de pagamento."
+    />
+    <ReportSales />
+  </main>
+)
 
 export default Reports

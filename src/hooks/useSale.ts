@@ -23,64 +23,78 @@ export const useSale = ({ id }: SaleProps) => {
   const [paymentMethod, setPaymentMethod] = useState("")
 
   const registerSale = useCallback(async () => {
-    if (id == "new") {
-      const response = await fetch("/api/sales", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          numberItems: 0,
-          paymentMethod: null,
-          totalPrice: 0,
-          finalDate: null,
-        }),
-      })
-
-      const data = await response.json()
-
-      useStore.getState().setSaleSelected(data.newSale)
-    } else {
-      const response = await fetch(`/api/sale/${id}`, {
-        method: "GET",
-      })
-      const data = await response.json()
-      useStore.getState().setSaleSelected(data)
-    }
+    // The store outlives client-side navigation: never carry the last sale over.
+    useStore.setState({
+      saleSelected: null,
+      customerSelected: null,
+      itemsProductsSelected: [],
+    })
+    // A new sale only reaches the database when it is saved or finished.
+    if (id == "new") return
+    const response = await fetch(`/api/sale/${id}`, {
+      method: "GET",
+    })
+    const data = await response.json()
+    useStore.getState().setSaleSelected(data)
   }, [id])
 
   useEffect(() => {
     registerSale()
   }, [registerSale])
 
+  const [busy, setBusy] = useState(false)
+
   const handleFinalizeSale = async (onlySave = false) => {
-    const saleObj = {
-      id: saleSelected?.id,
-      customerId: customerSelected?.id ?? null,
-      numberItems: itemsProductsSelected.length,
-      paymentMethod: paymentMethod,
-      totalPrice: calculateSaleTotalPrice(itemsProductsSelected),
-      items: mapItemsToSaleApi(itemsProductsSelected, saleSelected?.id),
-      finalDate: onlySave ? null : new Date(),
-    }
+    if (busy) return
+    setBusy(true)
+    const totalPrice = calculateSaleTotalPrice(itemsProductsSelected)
 
     try {
-      const response = await fetch(`/api/sale/${saleSelected?.id}`, {
+      let saleId = saleSelected?.id
+      if (!saleId) {
+        const created = await fetch("/api/sales", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            numberItems: 0,
+            paymentMethod: null,
+            totalPrice: 0,
+            finalDate: null,
+          }),
+        })
+        if (!created.ok) throw new Error("Create failed")
+        saleId = (await created.json()).newSale.id
+      }
+
+      const response = await fetch(`/api/sale/${saleId}`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(saleObj),
+        body: JSON.stringify({
+          customerId: customerSelected?.id ?? null,
+          numberItems: itemsProductsSelected.length,
+          paymentMethod: paymentMethod,
+          totalPrice,
+          items: mapItemsToSaleApi(itemsProductsSelected, saleId),
+          finalDate: onlySave ? null : new Date(),
+        }),
       })
-      const data = await response.json()
+      if (!response.ok) throw new Error("Save failed")
 
       if (!onlySave) {
-        toast({
-          title: "Venda finalizada com sucesso!",
-          description: "Boa!!",
-        })
-        window.location.href = "/sales"
+        // A full load on purpose: same route, so only a reload resets the till.
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+        window.location.assign(
+          `/sale/new?finalizada=${saleId}&total=${totalPrice}`
+        )
+        return
       } else {
+        if (!saleSelected) {
+          // Set only now that the items are stored: the cart reloads them from the sale.
+          useStore.getState().setSaleSelected((await response.json()).newSale)
+          window.history.replaceState(null, "", `/sale/${saleId}`)
+        }
         toast({
           title: "Venda salva com sucesso!",
           description: "Salvamos sua venda no sistema.",
@@ -92,13 +106,16 @@ export const useSale = ({ id }: SaleProps) => {
         description: "Por favor, tente novamente.",
         variant: "destructive",
       })
+    } finally {
+      setBusy(false)
     }
   }
 
+  // The number is the key that picks the method in the payment step.
   const paymentMethods = [
-    { name: "Cartão de Crédito", id: `cartao` },
-    { name: "Dinheiro", id: `dinheiro` },
-    { name: "Pix", id: `pix` },
+    { name: "Dinheiro", id: "dinheiro", key: "1" },
+    { name: "Pix", id: "pix", key: "2" },
+    { name: "Cartão", id: "cartao", key: "3" },
   ]
 
   const disableButtonFinish = isFinalizeButtonDisabled(
@@ -116,6 +133,7 @@ export const useSale = ({ id }: SaleProps) => {
     setPaymentMethod,
     disableButtonFinish,
     handleFinalizeSale,
+    busy,
     removeItemProductsSelected: useStore.getState().removeItemProductsSelected,
   }
 }

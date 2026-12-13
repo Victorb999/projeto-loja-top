@@ -11,7 +11,7 @@ export const useCustomerSelect = () => {
   const returnCustomers = useCallback(async () => {
     const response = await fetch("/api/customers?orderBy=name")
     const customersRep = await response.json()
-    setCustomers(customersRep)
+    if (Array.isArray(customersRep)) setCustomers(customersRep)
   }, [])
 
   const setCustomerSelectedById = useCallback(

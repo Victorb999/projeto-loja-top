@@ -2,75 +2,119 @@
 @tailwind components;
 @tailwind utilities;
 
-  @layer base {
-    :root {
-      --background: 0 0% 100%;
-      --foreground: 224 71.4% 4.1%;
+/*
+  "Caixa noturno" — one dark theme, built from the logo violet (#6d28d9).
+  Colors are HSL triplets so Tailwind can add alpha: bg-primary/20.
+*/
+@layer base {
+  :root {
+    --background: 250 28% 5%; /* #0a0910 page */
+    --foreground: 258 50% 96%; /* #f3f0fa text */
 
-      --card: 0 0% 100%;
-      --card-foreground: 224 71.4% 4.1%;
+    --card: 255 23% 9%; /* #13111b raised panels */
+    --card-foreground: 258 50% 96%;
 
-      --popover: 0 0% 100%;
-      --popover-foreground: 224 71.4% 4.1%;
+    --popover: 255 23% 9%;
+    --popover-foreground: 258 50% 96%;
 
-      --primary: 263.4 70% 50.4;
-      --primary-foreground: 210 20% 98%;
+    --primary: 262 83% 58%; /* #7c3aed actions, white text 5.7:1 */
+    --primary-foreground: 0 0% 100%;
 
-      --secondary: 220 14.3% 95.9%;
-      --secondary-foreground: 220.9 39.3% 11%;
+    --neon: 260 100% 79%; /* #b794ff numbers, focus, highlights */
 
-      --muted: 220 14.3% 95.9%;
-      --muted-foreground: 220 8.9% 46.1%;
+    --secondary: 253 22% 13%; /* #1c1927 quiet buttons, inputs */
+    --secondary-foreground: 258 50% 96%;
 
-      --accent: 220 14.3% 95.9%;
-      --accent-foreground: 220.9 39.3% 11%;
+    --muted: 253 22% 13%;
+    --muted-foreground: 256 15% 66%; /* #a29bb5, 7.5:1 on page */
 
-      --destructive: 0 84.2% 60.2%;
-      --destructive-foreground: 210 20% 98%;
+    --accent: 253 22% 16%;
+    --accent-foreground: 258 50% 96%;
 
-      --border: 220 13% 91%;
-      --input: 220 13% 91%;
-      --ring: 224 71.4% 4.1%;
+    --success: 158 64% 52%; /* #34d399 */
+    --warning: 43 96% 56%; /* #fbbf24 */
 
-      --radius: 0.5rem;
-    }
+    --destructive: 347 77% 50%; /* #e11d48, white text 4.7:1 */
+    --destructive-foreground: 0 0% 100%;
 
-    .dark {
-      --background: 224 71.4% 4.1%;
-      --foreground: 210 20% 98%;
+    --border: 253 19% 18%; /* #2a2638 */
+    --input: 253 19% 22%;
+    --ring: 260 100% 79%;
 
-      --card: 224 71.4% 4.1%;
-      --card-foreground: 210 20% 98%;
+    --radius: 0.625rem;
 
-      --popover: 224 71.4% 4.1%;
-      --popover-foreground: 210 20% 98%;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  }
+}
 
-      --primary: 263.4 70% 50.4;
-      --primary-foreground: 210 20% 98%;
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-background text-foreground font-sans text-base antialiased;
+  }
+  /* Numbers line up in columns everywhere. */
+  .font-mono,
+  td,
+  kbd {
+    font-variant-numeric: tabular-nums;
+  }
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+}
 
-      --secondary: 215 27.9% 16.9%;
-      --secondary-foreground: 210 20% 98%;
-
-      --muted: 215 27.9% 16.9%;
-      --muted-foreground: 217.9 10.6% 64.9%;
-
-      --accent: 215 27.9% 16.9%;
-      --accent-foreground: 210 20% 98%;
-
-      --destructive: 0 62.8% 30.6%;
-      --destructive-foreground: 210 20% 98%;
-
-      --border: 215 27.9% 16.9%;
-      --input: 215 27.9% 16.9%;
-      --ring: 216 12.2% 83.9%;
-    }
+@layer components {
+  /* Headings use the wide cut of Archivo: the store's "signage" voice. */
+  .font-display {
+    font-family: var(--font-sans);
+    font-stretch: 125%;
+    font-weight: 800;
+    letter-spacing: -0.01em;
   }
 
-  @layer base {
-    * {
-      @apply border-border;
-    }
-    body {
-      @apply bg-background text-foreground;
-    }
+  /* The total display: a dim LED panel with faint scanlines. */
+  .led-panel {
+    background-color: hsl(250 30% 4%);
+    background-image: repeating-linear-gradient(
+      to bottom,
+      hsl(var(--neon) / 0.035) 0 1px,
+      transparent 1px 4px
+    );
+    box-shadow:
+      inset 0 0 0 1px hsl(var(--border)),
+      inset 0 0 40px hsl(var(--primary) / 0.12);
   }
+  .led-text {
+    color: hsl(var(--neon));
+    text-shadow: 0 0 18px hsl(var(--neon) / 0.45);
+  }
+
+  /* Receipt rows separated by a dashed "tear" line. */
+  .receipt-row + .receipt-row {
+    border-top: 1px dashed hsl(var(--border));
+  }
+
+  /* Buttons and other pressables answer the click right away. */
+  .pressable {
+    transition:
+      transform 140ms var(--ease-out),
+      background-color 150ms ease,
+      border-color 150ms ease,
+      color 150ms ease;
+  }
+  .pressable:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pressable:active:not(:disabled) {
+    transform: none;
+  }
+}

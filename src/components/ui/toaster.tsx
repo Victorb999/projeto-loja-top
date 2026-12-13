@@ -29,7 +29,8 @@ export function Toaster() {
           </Toast>
         )
       })}
-      <ToastViewport />
+      {/* Radix focuses toasts on F8 by default, which is our Vendas shortcut. */}
+      <ToastViewport hotkey={["altKey", "KeyT"]} />
     </ToastProvider>
   )
 }

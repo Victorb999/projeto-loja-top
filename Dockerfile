@@ -1,5 +1,5 @@
 # 1. Use uma imagem base do Node.js
-FROM node:18-alpine
+FROM node:24-alpine
 
 # 2. Instale o pnpm globalmente
 RUN npm install -g pnpm

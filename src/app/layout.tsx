@@ -1,12 +1,19 @@
 import type { Metadata } from "next"
+import { Archivo, JetBrains_Mono } from "next/font/google"
 
 import "./globals.css"
-import { ThemeProvider } from "@/components/ThemeProvider/ThemeProvider"
-import { MenuLinks } from "@/components/MenuLinks/MenuLinks"
+import { AppSidebar } from "@/components/AppSidebar/AppSidebar"
 import { Toaster } from "@/components/ui/toaster"
 
+const archivo = Archivo({
+  subsets: ["latin"],
+  axes: ["wdth"],
+  variable: "--font-sans",
+})
+const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono" })
+
 export const metadata: Metadata = {
-  title: "Projeto Loja TOP",
+  title: "Loja TOP",
   description: "Loja TOP",
   icons: {
     icon: "/logo-s.svg",
@@ -19,20 +26,11 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className="scroll-smooth" suppressHydrationWarning={true}>
-      <body>
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="dark"
-          enableSystem
-          disableTransitionOnChange
-        >
-          <>
-            <MenuLinks />
-            {children}
-            <Toaster />
-          </>
-        </ThemeProvider>
+    <html lang="pt-BR" className={`${archivo.variable} ${mono.variable}`}>
+      <body className="min-h-dvh lg:pl-64">
+        <AppSidebar />
+        <div className="min-h-dvh">{children}</div>
+        <Toaster />
       </body>
     </html>
   )

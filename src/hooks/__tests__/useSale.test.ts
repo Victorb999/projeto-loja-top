@@ -23,18 +23,32 @@ describe('useSale', () => {
         })
     })
 
-    it('deve registrar uma nova venda se o ID for "new"', async () => {
-        const mockNewSale = { id: 10, numberItems: 0, totalPrice: 0 }
-            ; (global.fetch as jest.Mock).mockResolvedValue({
-                json: jest.fn().mockResolvedValue({ newSale: mockNewSale }),
-            })
-
+    it('abrir uma venda nova não grava nada no banco', () => {
         renderHook(() => useSale({ id: 'new' }))
 
-        // Verifica se o fetch foi chamado para criar nova venda
-        expect(global.fetch).toHaveBeenCalledWith('/api/sales', expect.objectContaining({
-            method: 'POST'
-        }))
+        expect(global.fetch).not.toHaveBeenCalled()
+    })
+
+    it('ao salvar uma venda nova, cria a venda e grava os itens nela', async () => {
+        ; (global.fetch as jest.Mock).mockResolvedValue({
+            ok: true,
+            json: jest.fn().mockResolvedValue({ newSale: { id: 42 } }),
+        })
+        const { result } = renderHook(() => useSale({ id: 'new' }))
+        act(() => {
+            useStore.setState({
+                itemsProductsSelected: [{ id: 1, name: 'A', price: 10, quantity: 2 }],
+            })
+        })
+
+        await act(async () => {
+            await result.current.handleFinalizeSale(true)
+        })
+
+        const calls = (global.fetch as jest.Mock).mock.calls
+        expect(calls.map(([url]) => url)).toEqual(['/api/sales', '/api/sale/42'])
+        expect(JSON.parse(calls[1][1].body).items[0]).toMatchObject({ saleId: 42, quantity: 2 })
+        expect(useStore.getState().saleSelected).toEqual({ id: 42 })
     })
 
     it('deve buscar uma venda existente se o ID não for "new"', async () => {

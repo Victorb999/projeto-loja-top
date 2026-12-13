@@ -1,61 +1,55 @@
-import { SaleListInterface } from "@/types/types"
 import {
   Table,
-  TableHeader,
-  TableRow,
-  TableHead,
   TableBody,
   TableCell,
-} from "../ui/table"
-
-import { DeleteButton } from "../DeleteButton/DeleteButton"
-import { Button } from "../ui/button"
-
-import { ArrowRightIcon } from "@radix-ui/react-icons"
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
+import { brl, formatDateTime, paymentLabels } from "@/lib/format"
+import { SaleListInterface } from "@/types/types"
 
 interface Props {
   sales: SaleListInterface[]
 }
 
-export const TableReport = ({ sales }: Props) => {
-  return (
-    <div>
-      <Table className="w-fit rounded overflow-hidden">
-        <TableHeader>
-          <TableRow className="bg-purple-500">
-            <TableHead className="text-white">Código</TableHead>
-            <TableHead className="text-white">Método de pagamento</TableHead>
-            <TableHead className="text-white">Preço total</TableHead>
-            <TableHead className="text-white">Status</TableHead>
-            <TableHead className="text-white">Criada</TableHead>
-            <TableHead className="text-white">Cliente</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {sales.map((sale) => (
-            <TableRow key={sale.id} className="border-y cursor-pointer">
-              <TableCell>{sale.id}</TableCell>
-              <TableCell>{sale.paymentMethod ?? "-"}</TableCell>
-              <TableCell>
-                {sale.totalPrice && sale.totalPrice !== "0"
-                  ? `R$ ${parseFloat(sale.totalPrice.toString()).toFixed(2)}`
-                  : "-"}
-              </TableCell>
-              <TableCell>
-                {sale.finalDate ? (
-                  `Fechada em ${sale.finalDate.toString()}`
-                ) : (
-                  <label className="text-green-500 font-bold">Aberta</label>
-                )}
-              </TableCell>
-              <TableCell>{sale.createdAt.toString()}</TableCell>
-              <TableCell>
-                {sale.Customer ? sale.Customer.name : "Nenhum"}
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </div>
-  )
-}
+export const TableReport = ({ sales }: Props) => (
+  <Table>
+    <TableHeader>
+      <TableRow>
+        <TableHead className="w-20">Nº</TableHead>
+        <TableHead>Cliente</TableHead>
+        <TableHead>Pagamento</TableHead>
+        <TableHead>Finalizada em</TableHead>
+        <TableHead className="text-right">Total</TableHead>
+      </TableRow>
+    </TableHeader>
+    <TableBody>
+      {sales.map((sale) => (
+        <TableRow key={sale.id}>
+          <TableCell className="font-mono text-muted-foreground">
+            {sale.id}
+          </TableCell>
+          <TableCell className="text-lg font-semibold">
+            {sale.Customer?.name ?? (
+              <span className="font-normal text-muted-foreground">
+                Venda avulsa
+              </span>
+            )}
+          </TableCell>
+          <TableCell>
+            {sale.paymentMethod
+              ? (paymentLabels[sale.paymentMethod] ?? sale.paymentMethod)
+              : "-"}
+          </TableCell>
+          <TableCell className="font-mono text-muted-foreground">
+            {formatDateTime(sale.finalDate)}
+          </TableCell>
+          <TableCell className="text-right font-mono text-lg font-semibold">
+            {brl(sale.totalPrice)}
+          </TableCell>
+        </TableRow>
+      ))}
+    </TableBody>
+  </Table>
+)

@@ -1,18 +1,26 @@
 "use client"
 import { DeleteButton } from "@/components/DeleteButton/DeleteButton"
-import { useSelection } from "@/hooks/useSelection"
+import { EmptyState } from "@/components/EmptyState/EmptyState"
 import { TableSales } from "@/components/TableSales/TableSales"
-import { Button } from "@/components/ui/button"
-import { useSaleList } from "@/hooks/useSaleList"
+import { SaleStatusFilter, useSaleList } from "@/hooks/useSaleList"
+import { useSelection } from "@/hooks/useSelection"
+import { cn } from "@/lib/utils"
 import { SaleListInterface } from "@/types/types"
 
 interface Props {
   sales: SaleListInterface[]
 }
 
+const filters: { label: string; value: SaleStatusFilter }[] = [
+  { label: "Todas", value: null },
+  { label: "Em aberto", value: true },
+  { label: "Finalizadas", value: false },
+]
+
 export const SalesList = ({ sales }: Props) => {
   const {
     filteredSales,
+    status,
     deleteSalesRequest,
     filterSalesByStatus,
     deleteSaleRequest,
@@ -25,31 +33,47 @@ export const SalesList = ({ sales }: Props) => {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-4">
-        <Button onClick={() => filterSalesByStatus(null)} variant={"outline"}>
-          Todas
-        </Button>
-        <Button onClick={() => filterSalesByStatus(false)} variant={"outline"}>
-          Filtrar finalizadas
-        </Button>
-        <Button onClick={() => filterSalesByStatus(true)} variant={"outline"}>
-          Filtrar pendentes
-        </Button>
-        <div className="ml-auto">
-          <DeleteButton
-            label={`Deletar selecionadas (${count})`}
-            title={`Deletar ${count} venda(s) selecionada(s)?`}
-            disabled={count === 0}
-            onConfirm={() => deleteSalesRequest(selection.selected)}
-          />
+        <div
+          role="radiogroup"
+          aria-label="Filtrar vendas"
+          className="flex rounded-lg border bg-secondary/40 p-1"
+        >
+          {filters.map(({ label, value }) => (
+            <button
+              key={label}
+              type="button"
+              role="radio"
+              aria-checked={status === value}
+              onClick={() => filterSalesByStatus(value)}
+              className={cn(
+                "pressable rounded-md px-4 py-2 text-base font-medium text-muted-foreground hover:text-foreground",
+                status === value &&
+                  "bg-primary text-primary-foreground hover:text-primary-foreground"
+              )}
+            >
+              {label}
+            </button>
+          ))}
         </div>
+        {count > 0 && (
+          <div className="ml-auto">
+            <DeleteButton
+              label={`Deletar ${count} selecionada${count > 1 ? "s" : ""}`}
+              title={`Deletar ${count} venda(s) selecionada(s)?`}
+              onConfirm={() => deleteSalesRequest(selection.selected)}
+            />
+          </div>
+        )}
       </div>
 
-      {filteredSales.length > 0 && (
+      {filteredSales.length > 0 ? (
         <TableSales
           sales={filteredSales}
           deleteSaleRequest={deleteSaleRequest}
           selection={selection}
         />
+      ) : (
+        <EmptyState>Nenhuma venda aqui.</EmptyState>
       )}
     </div>
   )

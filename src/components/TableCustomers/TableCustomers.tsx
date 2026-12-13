@@ -1,13 +1,15 @@
 "use client"
 import { Customer } from "@prisma/client"
+import { Pencil1Icon } from "@radix-ui/react-icons"
 
 import { DeleteButton } from "@/components/DeleteButton/DeleteButton"
+import { ProfileCustomer } from "@/components/ProfileCustomer/ProfileCustomer"
+import { RowLink } from "@/components/RowAction/RowAction"
 import {
   Selection,
   SelectAllHead,
   SelectRowCell,
 } from "@/components/SelectionCheckbox/SelectionCheckbox"
-import { EditButton } from "@/components/EditButton/EditButton"
 import {
   Table,
   TableBody,
@@ -16,7 +18,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { ProfileCustomer } from "@/components/ProfileCustomer/ProfileCustomer"
+import { formatDocument, formatPhone } from "@/lib/format"
 
 interface Props {
   customers: Customer[]
@@ -28,59 +30,63 @@ export const TableCustomers = ({
   customers,
   deleteCustomerRequest,
   selection,
-}: Props) => {
-  return (
-    <>
-      <Table className="min-w-full rounded overflow-hidden">
-        <TableHeader>
-          <TableRow className="bg-purple-500">
-            <SelectAllHead selection={selection} />
-            <TableHead className="text-white">Detalhes</TableHead>
-            <TableHead className="text-white">Código</TableHead>
-            <TableHead className="text-white">Nome</TableHead>
-            <TableHead className="text-white">CPF/CNPJ</TableHead>
-            <TableHead className="text-white">Telefone</TableHead>
-            <TableHead className="text-white">Email</TableHead>
-            <TableHead className="text-white">Editar</TableHead>
-            <TableHead className="text-white">Deletar</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {customers.map((customer: Customer) => (
-            <TableRow
-              key={customer.id}
-              className="border-y"
-              data-state={
-                selection.selected.includes(customer.id)
-                  ? "selected"
-                  : undefined
-              }
-            >
-              <SelectRowCell
-                selection={selection}
-                id={customer.id}
-                label={customer.name}
+}: Props) => (
+  <Table>
+    <TableHeader>
+      <TableRow>
+        <SelectAllHead selection={selection} />
+        <TableHead className="w-20">Código</TableHead>
+        <TableHead>Nome</TableHead>
+        <TableHead>CPF/CNPJ</TableHead>
+        <TableHead>Telefone</TableHead>
+        <TableHead>E-mail</TableHead>
+        <TableHead className="w-40 text-right">Ações</TableHead>
+      </TableRow>
+    </TableHeader>
+    <TableBody>
+      {customers.map((customer) => (
+        <TableRow
+          key={customer.id}
+          data-state={
+            selection.selected.includes(customer.id) ? "selected" : undefined
+          }
+        >
+          <SelectRowCell
+            selection={selection}
+            id={customer.id}
+            label={customer.name}
+          />
+          <TableCell className="font-mono text-muted-foreground">
+            {customer.id}
+          </TableCell>
+          <TableCell className="text-lg font-semibold">
+            {customer.name}
+          </TableCell>
+          <TableCell className="font-mono">
+            {formatDocument(customer.cpfcnpj) || "-"}
+          </TableCell>
+          <TableCell className="font-mono">
+            {formatPhone(customer.phone) || "-"}
+          </TableCell>
+          <TableCell className="text-muted-foreground">
+            {customer.email || "-"}
+          </TableCell>
+          <TableCell>
+            <div className="flex justify-end gap-1">
+              <ProfileCustomer customer={customer} />
+              <RowLink
+                href={`/customer/${customer.id}`}
+                label={`Editar ${customer.name}`}
+              >
+                <Pencil1Icon />
+              </RowLink>
+              <DeleteButton
+                onConfirm={() => deleteCustomerRequest(customer.id)}
               />
-              <TableCell className="flex justify-center">
-                <ProfileCustomer customer={customer} />
-              </TableCell>
-              <TableCell>{customer.id}</TableCell>
-              <TableCell>{customer.name}</TableCell>
-              <TableCell>{customer.cpfcnpj}</TableCell>
-              <TableCell>{customer.phone}</TableCell>
-              <TableCell>{customer.email}</TableCell>
-              <TableCell>
-                <EditButton url={`/customer/${customer.id}`} />
-              </TableCell>
-              <TableCell>
-                <DeleteButton
-                  onConfirm={() => deleteCustomerRequest(customer.id)}
-                />
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </>
-  )
-}
+            </div>
+          </TableCell>
+        </TableRow>
+      ))}
+    </TableBody>
+  </Table>
+)

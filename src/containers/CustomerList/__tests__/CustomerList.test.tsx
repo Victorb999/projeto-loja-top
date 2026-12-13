@@ -26,7 +26,7 @@ describe('CustomerList (Integração)', () => {
     it('deve renderizar a tabela real com os dados iniciais', () => {
         render(<CustomerList customers={mockCustomers} />)
 
-        expect(screen.getByPlaceholderText(/filtrar por nome/i)).toBeInTheDocument()
+        expect(screen.getByPlaceholderText(/buscar por/i)).toBeInTheDocument()
         expect(screen.getByText('João Silva')).toBeInTheDocument()
         expect(screen.getByText('Maria Souza')).toBeInTheDocument()
     })
@@ -34,7 +34,7 @@ describe('CustomerList (Integração)', () => {
     it('deve filtrar a tabela real ao digitar no input (lógica real do hook)', () => {
         render(<CustomerList customers={mockCustomers} />)
 
-        const input = screen.getByPlaceholderText(/filtrar por nome/i)
+        const input = screen.getByPlaceholderText(/buscar por/i)
         fireEvent.change(input, { target: { value: 'João' } })
 
         // Agora verificamos que Maria Souza sumiu e João Silva permaneceu,
@@ -46,7 +46,7 @@ describe('CustomerList (Integração)', () => {
     it('deve resetar a lista quando o input for limpo (lógica real do hook)', () => {
         render(<CustomerList customers={mockCustomers} />)
 
-        const input = screen.getByPlaceholderText(/filtrar por nome/i)
+        const input = screen.getByPlaceholderText(/buscar por/i)
         fireEvent.change(input, { target: { value: 'João' } })
         fireEvent.change(input, { target: { value: '' } })
 

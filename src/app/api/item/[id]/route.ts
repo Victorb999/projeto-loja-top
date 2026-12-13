@@ -2,7 +2,7 @@ import { NextResponse } from "next/server"
 import prisma from "@/lib/prisma"
 
 export async function DELETE(req: Request, { params }: any) {
-  const id = params.id
+  const { id } = await params
   try {
     const item = await prisma.item.delete({
       where: {
@@ -17,7 +17,7 @@ export async function DELETE(req: Request, { params }: any) {
 }
 
 export async function GET(req: Request, { params }: any) {
-  const id = params.id
+  const { id } = await params
   try {
     const item = await prisma.item.findUnique({
       where: {
@@ -33,7 +33,7 @@ export async function GET(req: Request, { params }: any) {
 
 export async function PUT(req: Request, { params }: any) {
   const body = await req.json()
-  const id = params.id
+  const { id } = await params
   try {
     const item = await prisma.item.update({
       where: {
@@ -44,6 +44,9 @@ export async function PUT(req: Request, { params }: any) {
     return NextResponse.json(item)
   } catch (error) {
     console.error("Erro ao atualizar item:", error)
-    return NextResponse.json({ error: "Erro ao atualizar item" }, { status: 500 })
+    return NextResponse.json(
+      { error: "Erro ao atualizar item" },
+      { status: 500 }
+    )
   }
 }

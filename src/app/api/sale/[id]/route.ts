@@ -2,22 +2,25 @@ import { NextResponse } from "next/server"
 import prisma from "@/lib/prisma"
 
 export async function DELETE(req: Request, { params }: any) {
-  const id = params.id
+  const saleId = parseInt((await params).id)
   try {
-    const sale = await prisma.sale.delete({
-      where: {
-        id: parseInt(id),
-      },
-    })
+    // Items point at the sale, so they go first, in the same transaction.
+    const [, sale] = await prisma.$transaction([
+      prisma.item.deleteMany({ where: { saleId } }),
+      prisma.sale.delete({ where: { id: saleId } }),
+    ])
     return NextResponse.json(sale)
   } catch (error) {
     console.error("Erro ao deletar venda:", error)
-    return NextResponse.json({ error: "Erro ao deletar venda" }, { status: 500 })
+    return NextResponse.json(
+      { error: "Erro ao deletar venda" },
+      { status: 500 }
+    )
   }
 }
 
 export async function GET(req: Request, { params }: any) {
-  const id = params.id
+  const { id } = await params
   try {
     const sale = await prisma.sale.findUnique({
       where: {
@@ -33,7 +36,7 @@ export async function GET(req: Request, { params }: any) {
 
 export async function PUT(req: Request, { params }: any) {
   const body = await req.json()
-  const id = params.id
+  const { id } = await params
   try {
     const sale = await prisma.sale.update({
       where: {
@@ -44,13 +47,16 @@ export async function PUT(req: Request, { params }: any) {
     return NextResponse.json(sale)
   } catch (error) {
     console.error("Erro ao atualizar venda:", error)
-    return NextResponse.json({ error: "Erro ao atualizar venda" }, { status: 500 })
+    return NextResponse.json(
+      { error: "Erro ao atualizar venda" },
+      { status: 500 }
+    )
   }
 }
 
 export async function POST(req: Request, { params }: any) {
   const body = await req.json()
-  const id = params.id
+  const { id } = await params
 
   const saleObj = {
     customerId: body.customerId,
@@ -87,6 +93,9 @@ export async function POST(req: Request, { params }: any) {
     })
   } catch (error) {
     console.error("Erro ao inserir registro:", error)
-    return NextResponse.json({ error: "Erro ao inserir registro" }, { status: 500 })
+    return NextResponse.json(
+      { error: "Erro ao inserir registro" },
+      { status: 500 }
+    )
   }
 }

@@ -3,26 +3,22 @@ import { deleteByIds } from "@/lib/delete-by-ids"
 import { SaleListInterface } from "@/types/types"
 import { useState } from "react"
 
+// null = all, true = open only, false = closed only
+export type SaleStatusFilter = boolean | null
+
 export const useSaleList = (sales: SaleListInterface[]) => {
   const { toast } = useToast()
-  const [filteredSales, setFilteredSales] = useState(sales)
-
-  const filterSalesByStatus = (isOpen: boolean | null) => {
-    if (isOpen === null) {
-      setFilteredSales(sales)
-      return
-    }
-    const salesFiltered = sales.filter((sale) => {
-      if (isOpen) {
-        return sale.finalDate === null
-      }
-      return sale.finalDate
-    })
-    setFilteredSales(salesFiltered)
-  }
+  const [all, setAll] = useState(sales)
+  const [status, setStatus] = useState<SaleStatusFilter>(null)
+  const filteredSales =
+    status === null
+      ? all
+      : all.filter((sale) =>
+          status ? sale.finalDate === null : sale.finalDate
+        )
 
   const handleDelete = (ids: number[]) =>
-    setFilteredSales((prev) => prev.filter((sale) => !ids.includes(sale.id)))
+    setAll((prev) => prev.filter((sale) => !ids.includes(sale.id)))
 
   const deleteSalesRequest = async (ids: number[]) => {
     const deleted = await deleteByIds("/api/sale", ids)
@@ -48,7 +44,8 @@ export const useSaleList = (sales: SaleListInterface[]) => {
 
   return {
     filteredSales,
-    filterSalesByStatus,
+    status,
+    filterSalesByStatus: setStatus,
     deleteSaleRequest,
     deleteSalesRequest,
   }

@@ -1,7 +1,10 @@
 import prisma from "@/lib/prisma"
 
-import { Button } from "@/components/ui/button"
+import { NewButton } from "@/components/NewButton/NewButton"
+import { PageHeader } from "@/components/PageHeader/PageHeader"
 import { SalesList } from "@/containers/SalesList/SalesList"
+
+export const dynamic = "force-dynamic"
 
 const Sales = async () => {
   const sales = await prisma.sale.findMany({
@@ -30,16 +33,12 @@ const Sales = async () => {
   }))
 
   return (
-    <main className="flex flex-col gap-4 p-8">
-      <h1 className="text-4xl font-bold mb-8">Vendas</h1>
-      <div className="flex gap-4">
-        <Button variant={"default"}>
-          <a href="/sale/new">+ Nova venda</a>
-        </Button>
-        <Button variant="secondary">
-          <a href="/">Voltar</a>
-        </Button>
-      </div>
+    <main className="flex flex-col gap-6 p-6 lg:p-10">
+      <PageHeader
+        eyebrow={`${sales.length} registradas`}
+        title="Vendas"
+        actions={<NewButton href="/sale/new" label="Nova venda" />}
+      />
       <SalesList sales={serializedSales} />
     </main>
   )

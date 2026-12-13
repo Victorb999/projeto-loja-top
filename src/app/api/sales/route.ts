@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import prisma from "@/lib/prisma"
+import { dayRange } from "@/lib/dates"
 
 export async function GET(req: NextRequest) {
   const dateInitial = req.nextUrl.searchParams.get("dateInitial")
@@ -9,13 +10,7 @@ export async function GET(req: NextRequest) {
     const sales = await prisma.sale.findMany({
       ...(dateInitial &&
         dateFinal && {
-          where: {
-            finalDate: {
-              // shortcut: fixed Brasília offset (-03:00), change if the store moves time zone.
-              gte: new Date(`${dateInitial}T00:00:00-03:00`),
-              lte: new Date(`${dateFinal}T23:59:59.999-03:00`),
-            },
-          },
+          where: { finalDate: dayRange(dateInitial, dateFinal) },
         }),
       orderBy: {
         createdAt: "desc",
@@ -57,6 +52,9 @@ export async function POST(req: Request) {
     })
   } catch (error) {
     console.error("Erro ao inserir registro:", error)
-    return NextResponse.json({ error: "Erro ao inserir registro" }, { status: 500 })
+    return NextResponse.json(
+      { error: "Erro ao inserir registro" },
+      { status: 500 }
+    )
   }
 }

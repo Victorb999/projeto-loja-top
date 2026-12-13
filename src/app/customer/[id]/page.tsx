@@ -1,9 +1,9 @@
 "use client"
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useState, use } from "react"
+import { useRouter } from "next/navigation"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { Button } from "@/components/ui/button"
 import {
   Form,
   FormControl,
@@ -14,10 +14,11 @@ import {
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { LoadingSkeleton } from "@/components/LoadingSkeleton/LoadingSkeleton"
+import { FORM_ID, FormShell } from "@/components/FormShell/FormShell"
 import { useToast } from "@/components/ui/use-toast"
 
 interface PageProps {
-  params: { id: string }
+  params: Promise<{ id: string }>
 }
 
 const costumerSchema = z.object({
@@ -44,7 +45,8 @@ const toDateInput = (value: unknown) => {
   return value && !isNaN(date.getTime()) ? date.toISOString().slice(0, 10) : ""
 }
 
-export default function CustomersPage({ params }: PageProps) {
+export default function CustomersPage(props: PageProps) {
+  const params = use(props.params)
   const form = useForm<Customer>({
     resolver: zodResolver(costumerSchema),
     defaultValues: {
@@ -64,6 +66,7 @@ export default function CustomersPage({ params }: PageProps) {
     },
   })
   const { toast } = useToast()
+  const router = useRouter()
   const [loading, setLoading] = useState(true)
 
   const getCustomer = useCallback(async () => {
@@ -102,7 +105,7 @@ export default function CustomersPage({ params }: PageProps) {
       })
 
       // Redirecionar para a lista de clientes após o cadastro
-      window.location.href = "/customers"
+      router.push("/customers")
     } catch (error) {
       toast({
         title: "Erro",
@@ -159,10 +162,12 @@ export default function CustomersPage({ params }: PageProps) {
   }
 
   return (
-    <div className="container mx-auto px-8 py-4">
-      <h1 className="text-3xl font-bold mb-4">
-        {params.id === "new" ? "Novo cliente" : "Editar cliente"}
-      </h1>
+    <FormShell
+      eyebrow={params.id === "new" ? "Cadastro" : `Cliente nº ${params.id}`}
+      title={params.id === "new" ? "Novo cliente" : "Editar cliente"}
+      backHref="/customers"
+      submitLabel={params.id === "new" ? "Cadastrar" : "Salvar alterações"}
+    >
       <Form {...form}>
         <form
           onSubmit={
@@ -170,50 +175,36 @@ export default function CustomersPage({ params }: PageProps) {
               ? form.handleSubmit(handleSubmitForm)
               : form.handleSubmit(handleEditClient)
           }
-          className="max-w-5xl mx-auto flex flex-col gap-6"
+          id={FORM_ID}
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-5"
         >
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-3">
-            {fields.map(({ name, label, span }) => (
-              <FormField
-                control={form.control}
-                key={name}
-                name={name}
-                render={({ field }) => (
-                  <FormItem className={span}>
-                    <FormLabel>{label}</FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder={label}
-                        {...field}
-                        type={name === "birthDate" ? "date" : "text"}
-                        value={
-                          name === "birthDate"
-                            ? toDateInput(field.value)
-                            : ((field.value as string) ?? "")
-                        }
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            ))}
-          </div>
-
-          <div className="flex justify-end gap-2">
-            <Button type="submit" variant="default">
-              {params.id === "new" ? "Cadastrar cliente" : "Editar cliente"}
-            </Button>
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={() => (location.href = "/customers")}
-            >
-              Voltar
-            </Button>
-          </div>
+          {fields.map(({ name, label, span }) => (
+            <FormField
+              control={form.control}
+              key={name}
+              name={name}
+              render={({ field }) => (
+                <FormItem className={span}>
+                  <FormLabel>{label}</FormLabel>
+                  <FormControl>
+                    <Input
+                      placeholder={label}
+                      {...field}
+                      type={name === "birthDate" ? "date" : "text"}
+                      value={
+                        name === "birthDate"
+                          ? toDateInput(field.value)
+                          : ((field.value as string) ?? "")
+                      }
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          ))}
         </form>
       </Form>
-    </div>
+    </FormShell>
   )
 }

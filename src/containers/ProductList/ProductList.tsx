@@ -1,22 +1,13 @@
 "use client"
 import { DeleteButton } from "@/components/DeleteButton/DeleteButton"
-import { useSelection } from "@/hooks/useSelection"
+import { EmptyState } from "@/components/EmptyState/EmptyState"
+import { SearchInput } from "@/components/SearchInput/SearchInput"
 import { TableProducts } from "@/components/TableProducts/TableProducts"
-import { Input } from "@/components/ui/input"
-import { useProduct } from "@/hooks/useProduct"
-
-interface Product {
-  id: number
-  name: string
-  price: string
-  priceSpend: string
-  codeBar: string
-  description: string
-  active: boolean
-}
+import { ProductRow, useProduct } from "@/hooks/useProduct"
+import { useSelection } from "@/hooks/useSelection"
 
 interface Props {
-  products: Product[]
+  products: ProductRow[]
 }
 
 export const ProductList = ({ products }: Props) => {
@@ -30,29 +21,30 @@ export const ProductList = ({ products }: Props) => {
   const count = selection.selected.length
 
   return (
-    <div>
-      <div className="mb-4 flex flex-wrap items-center gap-4">
-        <Input
-          type="text"
-          placeholder="Filtrar por nome"
-          className="w-1/2"
-          onChange={(e) => filterProductsByName(e.target.value)}
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center gap-4">
+        <SearchInput
+          placeholder="Buscar por nome ou código de barras"
+          onChange={filterProductsByName}
         />
-        <div className="ml-auto">
-          <DeleteButton
-            label={`Deletar selecionados (${count})`}
-            title={`Deletar ${count} produto(s) selecionado(s)?`}
-            disabled={count === 0}
-            onConfirm={() => deleteProductsRequest(selection.selected)}
-          />
-        </div>
+        {count > 0 && (
+          <div className="ml-auto">
+            <DeleteButton
+              label={`Deletar ${count} selecionado${count > 1 ? "s" : ""}`}
+              title={`Deletar ${count} produto(s) selecionado(s)?`}
+              onConfirm={() => deleteProductsRequest(selection.selected)}
+            />
+          </div>
+        )}
       </div>
-      {filteredProducts && filteredProducts.length > 0 && (
+      {filteredProducts.length > 0 ? (
         <TableProducts
           products={filteredProducts}
           deleteProductRequest={deleteProductRequest}
           selection={selection}
         />
+      ) : (
+        <EmptyState>Nenhum produto encontrado.</EmptyState>
       )}
     </div>
   )

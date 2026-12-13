@@ -1,12 +1,15 @@
 import prisma from "@/lib/prisma"
-import { Product } from "@prisma/client"
 
-import { Button } from "@/components/ui/button"
+import { NewButton } from "@/components/NewButton/NewButton"
+import { PageHeader } from "@/components/PageHeader/PageHeader"
 import { ProductList } from "@/containers/ProductList/ProductList"
 
+export const dynamic = "force-dynamic"
+
 const Products = async () => {
-  const products: Product[] = await prisma.product.findMany({
+  const products = await prisma.product.findMany({
     where: { active: true },
+    orderBy: { name: "asc" },
   })
 
   const serializedProducts = products.map((product) => ({
@@ -16,16 +19,12 @@ const Products = async () => {
   }))
 
   return (
-    <main className="flex flex-col gap-4 p-8">
-      <h1 className="text-4xl font-bold mb-8">Lista de Produtos</h1>
-      <div className="flex gap-4">
-        <Button variant={"default"}>
-          <a href="/product/new">+ Novo produto</a>
-        </Button>
-        <Button variant="secondary">
-          <a href="/">Voltar</a>
-        </Button>
-      </div>
+    <main className="flex flex-col gap-6 p-6 lg:p-10">
+      <PageHeader
+        eyebrow={`${products.length} no catálogo`}
+        title="Produtos"
+        actions={<NewButton href="/product/new" label="Novo produto" />}
+      />
       <ProductList products={serializedProducts} />
     </main>
   )

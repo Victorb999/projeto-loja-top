@@ -1,25 +1,24 @@
 import prisma from "@/lib/prisma"
-import { Customer } from "@prisma/client"
 
-import { Button } from "@/components/ui/button"
+import { NewButton } from "@/components/NewButton/NewButton"
+import { PageHeader } from "@/components/PageHeader/PageHeader"
 import { CustomerList } from "@/containers/CustomerList/CustomerList"
 
+export const dynamic = "force-dynamic"
+
 const Customers = async () => {
-  const customers: Customer[] = await prisma.customer.findMany({
+  const customers = await prisma.customer.findMany({
     where: { active: true },
+    orderBy: { name: "asc" },
   })
 
   return (
-    <main className="flex flex-col gap-4 p-8">
-      <h1 className="text-4xl font-bold mb-8">Lista de Clientes</h1>
-      <div className="flex gap-4">
-        <Button variant={"default"} suppressHydrationWarning>
-          <a href="/customer/new">+ Novo cliente</a>
-        </Button>
-        <Button variant="secondary" suppressHydrationWarning>
-          <a href="/">Voltar</a>
-        </Button>
-      </div>
+    <main className="flex flex-col gap-6 p-6 lg:p-10">
+      <PageHeader
+        eyebrow={`${customers.length} cadastrados`}
+        title="Clientes"
+        actions={<NewButton href="/customer/new" label="Novo cliente" />}
+      />
       <CustomerList customers={customers} />
     </main>
   )

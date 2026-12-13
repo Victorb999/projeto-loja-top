@@ -1,8 +1,9 @@
 import { useToast } from "@/components/ui/use-toast"
 import { deleteByIds } from "@/lib/delete-by-ids"
+import { normalize } from "@/lib/format"
 import { useState } from "react"
 
-interface Product {
+export interface ProductRow {
   id: number
   name: string
   price: string
@@ -12,25 +13,21 @@ interface Product {
   active: boolean
 }
 
-export const useProduct = (products: Product[]) => {
-  const [filteredProducts, setFilteredProducts] = useState(products)
+export const useProduct = (products: ProductRow[]) => {
+  const [all, setAll] = useState(products)
+  const [query, setQuery] = useState("")
   const { toast } = useToast()
-  const filterProductsByName = (name: string) => {
-    if (name.length >= 3) {
-      const productsFilteredByName = products.filter((product) =>
-        product.name.toLowerCase().includes(name.toLowerCase())
+  const term = query.trim()
+  const filteredProducts = term
+    ? all.filter(
+        (product) =>
+          normalize(product.name).includes(normalize(term)) ||
+          product.codeBar?.startsWith(term)
       )
-      setFilteredProducts(productsFilteredByName)
-    } else if (name.length === 0) {
-      // Reset to the original list if the search term is empty
-      setFilteredProducts(products)
-    }
-  }
+    : all
 
   const handleDelete = (ids: number[]) =>
-    setFilteredProducts((prev) =>
-      prev.filter((product) => !ids.includes(product.id))
-    )
+    setAll((prev) => prev.filter((product) => !ids.includes(product.id)))
 
   const deleteProductsRequest = async (ids: number[]) => {
     const deleted = await deleteByIds("/api/product", ids)
@@ -46,7 +43,7 @@ export const useProduct = (products: Product[]) => {
     } else {
       toast({
         title: "Ops, algo deu errado",
-        description: `${ids.length - deleted.length} de ${ids.length} não puderam ser deletados. Por favor, tente novamente.`,
+        description: `${ids.length - deleted.length} de ${ids.length} não puderam ser deletados. Produtos que já foram vendidos não podem ser apagados.`,
         variant: "destructive",
       })
     }
@@ -56,8 +53,7 @@ export const useProduct = (products: Product[]) => {
 
   return {
     filteredProducts,
-    setFilteredProducts,
-    filterProductsByName,
+    filterProductsByName: setQuery,
     deleteProductRequest,
     deleteProductsRequest,
     handleDelete,

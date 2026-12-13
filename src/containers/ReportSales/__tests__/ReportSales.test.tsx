@@ -37,9 +37,9 @@ describe('ReportSales (Integração)', () => {
             expect(global.fetch).toHaveBeenCalled()
             // Como 'PIX' e 'Dinheiro' aparecem na tabela E nos cards de total, usamos getAllByText
             expect(screen.getAllByText('PIX').length).toBeGreaterThan(0)
-            expect(screen.getAllByText(/100\.00/).length).toBeGreaterThan(0)
+            expect(screen.getAllByText(/100,00/).length).toBeGreaterThan(0)
             expect(screen.getAllByText('Dinheiro').length).toBeGreaterThan(0)
-            expect(screen.getAllByText(/200\.00/).length).toBeGreaterThan(0)
+            expect(screen.getAllByText(/200,00/).length).toBeGreaterThan(0)
         }, { timeout: 3000 })
     })
 })

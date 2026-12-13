@@ -1,9 +1,9 @@
 "use client"
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useState, use } from "react"
+import { useRouter } from "next/navigation"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { Button } from "@/components/ui/button"
 import {
   Form,
   FormControl,
@@ -14,10 +14,11 @@ import {
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { LoadingSkeleton } from "@/components/LoadingSkeleton/LoadingSkeleton"
+import { FORM_ID, FormShell } from "@/components/FormShell/FormShell"
 import { useToast } from "@/components/ui/use-toast"
 
 interface PageProps {
-  params: { id: string }
+  params: Promise<{ id: string }>
 }
 
 const productSchema = z.object({
@@ -32,7 +33,8 @@ const productSchema = z.object({
 
 type Product = z.infer<typeof productSchema>
 
-export default function ProductsPage({ params }: PageProps) {
+export default function ProductsPage(props: PageProps) {
+  const params = use(props.params)
   const form = useForm<Product>({
     resolver: zodResolver(productSchema),
     defaultValues: {
@@ -44,6 +46,7 @@ export default function ProductsPage({ params }: PageProps) {
     },
   })
   const { toast } = useToast()
+  const router = useRouter()
 
   const [loading, setLoading] = useState(true)
 
@@ -83,7 +86,7 @@ export default function ProductsPage({ params }: PageProps) {
       })
 
       // Redirecionar para a lista de produtos após o cadastro
-      window.location.href = "/products"
+      router.push("/products")
     } catch (error) {
       toast({
         title: "Erro",
@@ -131,10 +134,12 @@ export default function ProductsPage({ params }: PageProps) {
   }
 
   return (
-    <div className="container mx-auto px-8 py-4">
-      <h1 className="text-3xl font-bold mb-4">
-        {params.id === "new" ? "Novo produto" : "Editar produto"}
-      </h1>
+    <FormShell
+      eyebrow={params.id === "new" ? "Cadastro" : `Produto nº ${params.id}`}
+      title={params.id === "new" ? "Novo produto" : "Editar produto"}
+      backHref="/products"
+      submitLabel={params.id === "new" ? "Cadastrar" : "Salvar alterações"}
+    >
       <Form {...form}>
         <form
           onSubmit={
@@ -142,41 +147,27 @@ export default function ProductsPage({ params }: PageProps) {
               ? form.handleSubmit(handleSubmitForm)
               : form.handleSubmit(handleEditProduct)
           }
-          className="max-w-2xl mx-auto flex flex-col gap-6"
+          id={FORM_ID}
+          className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-5"
         >
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-3">
-            {fields.map(({ name, label, span }) => (
-              <FormField
-                control={form.control}
-                key={name}
-                name={name}
-                render={({ field }) => (
-                  <FormItem className={span}>
-                    <FormLabel>{label}</FormLabel>
-                    <FormControl>
-                      <Input placeholder={label} {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            ))}
-          </div>
-
-          <div className="flex justify-end gap-2">
-            <Button type="submit" variant="default">
-              {params.id === "new" ? "Cadastrar produto" : "Editar produto"}
-            </Button>
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={() => (location.href = "/products")}
-            >
-              Voltar
-            </Button>
-          </div>
+          {fields.map(({ name, label, span }) => (
+            <FormField
+              control={form.control}
+              key={name}
+              name={name}
+              render={({ field }) => (
+                <FormItem className={span}>
+                  <FormLabel>{label}</FormLabel>
+                  <FormControl>
+                    <Input placeholder={label} {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          ))}
         </form>
       </Form>
-    </div>
+    </FormShell>
   )
 }

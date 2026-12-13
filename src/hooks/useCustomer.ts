@@ -3,28 +3,29 @@ import { useState } from "react"
 import { Customer } from "@prisma/client"
 import { useToast } from "@/components/ui/use-toast"
 import { deleteByIds } from "@/lib/delete-by-ids"
+import { normalize } from "@/lib/format"
+
+const matches = (customer: Customer, query: string) => {
+  const digits = query.replace(/\D/g, "")
+  return (
+    normalize(customer.name).includes(normalize(query)) ||
+    (digits.length >= 3 &&
+      Boolean(
+        customer.cpfcnpj?.includes(digits) || customer.phone?.includes(digits)
+      ))
+  )
+}
 
 export const useCustomer = (customers: Customer[]) => {
   const { toast } = useToast()
-  const [filteredCustomers, setFilteredCustomers] = useState(customers)
-
-  const filterCustomersByName = (name: string) => {
-    if (name.length >= 3) {
-      const customersFilteredByName = customers.filter((customer) =>
-        customer.name.toLowerCase().includes(name.toLowerCase())
-      )
-
-      setFilteredCustomers(customersFilteredByName)
-    } else if (name.length === 0) {
-      // Reset to the original list if the search term is empty
-      setFilteredCustomers(customers)
-    }
-  }
+  const [all, setAll] = useState(customers)
+  const [query, setQuery] = useState("")
+  const filteredCustomers = query.trim()
+    ? all.filter((customer) => matches(customer, query.trim()))
+    : all
 
   const handleDelete = (ids: number[]) =>
-    setFilteredCustomers((prev) =>
-      prev.filter((customer) => !ids.includes(customer.id))
-    )
+    setAll((prev) => prev.filter((customer) => !ids.includes(customer.id)))
 
   const deleteCustomersRequest = async (ids: number[]) => {
     const deleted = await deleteByIds("/api/customer", ids)
@@ -50,8 +51,7 @@ export const useCustomer = (customers: Customer[]) => {
 
   return {
     filteredCustomers,
-    setFilteredCustomers,
-    filterCustomersByName,
+    filterCustomersByName: setQuery,
     deleteCustomerRequest,
     deleteCustomersRequest,
     handleDelete,

@@ -32,7 +32,7 @@ describe('SalesList (Integração)', () => {
     it('deve filtrar por vendas pendentes (lógica real do hook)', () => {
         render(<SalesList sales={mockSales} />)
 
-        fireEvent.click(screen.getByText(/Filtrar pendentes/i))
+        fireEvent.click(screen.getByRole('radio', { name: 'Em aberto' }))
 
         // Venda 2 é pendente (finalDate: null), usa pagamento 'Cash'
         expect(screen.getByText('Cash')).toBeInTheDocument()
@@ -42,7 +42,7 @@ describe('SalesList (Integração)', () => {
     it('deve filtrar por vendas finalizadas (lógica real do hook)', () => {
         render(<SalesList sales={mockSales} />)
 
-        fireEvent.click(screen.getByText(/Filtrar finalizadas/i))
+        fireEvent.click(screen.getByRole('radio', { name: 'Finalizadas' }))
 
         // Venda 1 é finalizada (finalDate: Date), usa pagamento 'Card'
         expect(screen.getByText('Card')).toBeInTheDocument()
@@ -52,8 +52,8 @@ describe('SalesList (Integração)', () => {
     it('deve mostrar todas as vendas ao resetar filtro', () => {
         render(<SalesList sales={mockSales} />)
 
-        fireEvent.click(screen.getByText(/Filtrar pendentes/i))
-        fireEvent.click(screen.getByText(/Todas/i))
+        fireEvent.click(screen.getByRole('radio', { name: 'Em aberto' }))
+        fireEvent.click(screen.getByRole('radio', { name: 'Todas' }))
 
         expect(screen.getByText('Card')).toBeInTheDocument()
         expect(screen.getByText('Cash')).toBeInTheDocument()

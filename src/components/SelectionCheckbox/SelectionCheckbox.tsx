@@ -11,7 +11,6 @@ export const SelectAllHead = ({ selection }: { selection: Selection }) => (
       aria-label="Selecionar todos"
       checked={selection.allSelected}
       onCheckedChange={selection.toggleAll}
-      className="border-white data-[state=checked]:bg-white data-[state=checked]:text-purple-600"
     />
   </TableHead>
 )
